@@ -1,5 +1,5 @@
 /**
- * Categorias de tokens reconhecidas pelo Scanner (passo 6).
+ * Categorias de tokens reconhecidas pelo Scanner (passo 7).
  */
 public enum TokenType {
     // literais e nomes
@@ -8,6 +8,7 @@ public enum TokenType {
 
     // palavras reservadas
     LET,        // let
+    PRINT,      // print
 
     // operadores aritméticos
     PLUS,       // +

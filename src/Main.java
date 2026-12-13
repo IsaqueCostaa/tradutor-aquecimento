@@ -1,10 +1,10 @@
 /**
- * Passo 6: tradução de programas com variáveis (só o comando let, por enquanto).
+ * Passo 7: tradução de programas com let e print.
  *   java -cp bin Main
  */
 public class Main {
 
-    private static final String EXEMPLO = "let a = 42 + 5;\nlet b = a - 6;\n";
+    private static final String EXEMPLO = "let a = 42 + 5;\nprint a + 6;\n";
 
     public static void main(String[] args) {
         System.out.println("=== Programa ===");

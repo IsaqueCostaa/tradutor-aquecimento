@@ -3,10 +3,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Passo 6 — Scanner com suporte a variáveis.
+ * Passo 7 — Scanner com a palavra reservada print.
  *
- * Novidades: identificadores (a, total, x_1), a palavra reservada let
- * e os símbolos = e ;
+ * Novidade: a palavra reservada print (além de let, dos identificadores
+ * e dos símbolos = e ;, que já existiam).
  */
 public class Scanner {
 
@@ -15,6 +15,7 @@ public class Scanner {
 
     static {
         keywords.put("let", TokenType.LET);
+        keywords.put("print", TokenType.PRINT);
     }
 
     private final String source;

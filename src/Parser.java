@@ -1,21 +1,23 @@
 /**
- * Passo 6 — Parser com variáveis: o comando let.
+ * Passo 7 — Parser com o comando de impressão.
  *
- * Agora a entrada é um programa: uma sequência de comandos let, e os
- * operandos podem ser números ou variáveis.
+ * Além de let, o programa pode ter comandos print.
  *
  * Gramática. Entre chaves, a ação de tradução:
  *
- *   program      -> statements EOF
- *   statements   -> letStatement statements | ε
- *   letStatement -> 'let' IDENT '=' expr ';'     { pop IDENT }
+ *   program        -> statements EOF
+ *   statements     -> statement statements | ε
+ *   statement      -> letStatement | printStatement
  *
- *   expr         -> term oper
- *   oper         -> '+' term { add } oper
- *                 | '-' term { sub } oper
- *                 | ε
- *   term         -> NUMBER { push NUMBER }
- *                 | IDENT  { push IDENT }
+ *   letStatement   -> 'let' IDENT '=' expr ';'     { pop IDENT }
+ *   printStatement -> 'print' expr ';'             { print }
+ *
+ *   expr           -> term oper
+ *   oper           -> '+' term { add } oper
+ *                   | '-' term { sub } oper
+ *                   | ε
+ *   term           -> NUMBER { push NUMBER }
+ *                   | IDENT  { push IDENT }
  */
 public class Parser {
 
@@ -52,15 +54,24 @@ public class Parser {
     private void program() {
         statements();
         if (!check(TokenType.EOF)) {
-            throw error("esperado 'let' ou fim do programa");
+            throw error("esperado 'let', 'print' ou fim do programa");
         }
     }
 
-    // statements -> letStatement statements | ε
+    // statements -> statement statements | ε
     private void statements() {
+        if (check(TokenType.LET) || check(TokenType.PRINT)) {
+            statement();
+            statements();
+        }
+    }
+
+    // statement -> letStatement | printStatement
+    private void statement() {
         if (check(TokenType.LET)) {
             letStatement();
-            statements();
+        } else {
+            printStatement();
         }
     }
 
@@ -73,6 +84,14 @@ public class Parser {
         expr();
         match(TokenType.SEMICOLON);
         emit("pop " + name);
+    }
+
+    // printStatement -> 'print' expr ';'   { print }
+    private void printStatement() {
+        match(TokenType.PRINT);
+        expr();
+        match(TokenType.SEMICOLON);
+        emit("print");
     }
 
     // expr -> term oper
@@ -139,6 +158,7 @@ public class Parser {
             case NUMBER:    return "um número";
             case IDENT:     return "um identificador";
             case LET:       return "'let'";
+            case PRINT:     return "'print'";
             case PLUS:      return "'+'";
             case MINUS:     return "'-'";
             case EQ:        return "'='";
