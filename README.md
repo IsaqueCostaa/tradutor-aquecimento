@@ -1,7 +1,7 @@
 # Trabalho 1 — Tradutor de Aquecimento (expressões aritméticas → notação pós-fixa)
 
-**Aluno:** Isaque Mendonça Costa 
-**Disciplina:** Compiladores 
+**Aluno:** Isaque Mendonça Costa   
+**Disciplina:** Compiladores   
 **Linguagem:** Java  
 **Baseado em:** Unidade 1, Capítulo 2 — *Aquecimento: um simples tradutor*
 
