@@ -1,16 +1,21 @@
 /**
- * Passo 5 — Atualizando o Parser para suportar NUMBER.
+ * Passo 6 — Parser com variáveis: o comando let.
  *
- * O operando deixa de ser um dígito isolado e passa a ser um número de
- * qualquer tamanho.
+ * Agora a entrada é um programa: uma sequência de comandos let, e os
+ * operandos podem ser números ou variáveis.
  *
- * Gramática:
+ * Gramática. Entre chaves, a ação de tradução:
  *
- *   expr   -> number oper
- *   oper   -> '+' number { add } oper
- *           | '-' number { sub } oper
- *           | ε
- *   number -> NUMBER                    { push NUMBER }
+ *   program      -> statements EOF
+ *   statements   -> letStatement statements | ε
+ *   letStatement -> 'let' IDENT '=' expr ';'     { pop IDENT }
+ *
+ *   expr         -> term oper
+ *   oper         -> '+' term { add } oper
+ *                 | '-' term { sub } oper
+ *                 | ε
+ *   term         -> NUMBER { push NUMBER }
+ *                 | IDENT  { push IDENT }
  */
 public class Parser {
 
@@ -33,10 +38,7 @@ public class Parser {
             return;
         }
         nextToken();
-        expr();
-        if (!check(TokenType.EOF)) {
-            throw error("esperado '+', '-' ou fim da entrada");
-        }
+        program();
         parsed = true;
     }
 
@@ -46,35 +48,62 @@ public class Parser {
         return output.toString();
     }
 
-    // expr -> number oper
+    // program -> statements EOF
+    private void program() {
+        statements();
+        if (!check(TokenType.EOF)) {
+            throw error("esperado 'let' ou fim do programa");
+        }
+    }
+
+    // statements -> letStatement statements | ε
+    private void statements() {
+        if (check(TokenType.LET)) {
+            letStatement();
+            statements();
+        }
+    }
+
+    // letStatement -> 'let' IDENT '=' expr ';'   { pop IDENT }
+    private void letStatement() {
+        match(TokenType.LET);
+        String name = currentToken.lexeme;
+        match(TokenType.IDENT);
+        match(TokenType.EQ);
+        expr();
+        match(TokenType.SEMICOLON);
+        emit("pop " + name);
+    }
+
+    // expr -> term oper
     private void expr() {
-        number();
+        term();
         oper();
     }
 
-    // oper -> '+' number { add } oper | '-' number { sub } oper | ε
+    // oper -> '+' term { add } oper | '-' term { sub } oper | ε
     private void oper() {
         if (check(TokenType.PLUS)) {
             match(TokenType.PLUS);
-            number();
+            term();
             emit("add");
             oper();
         } else if (check(TokenType.MINUS)) {
             match(TokenType.MINUS);
-            number();
+            term();
             emit("sub");
             oper();
         }
         // ε: nada a fazer
     }
 
-    // number -> NUMBER { push NUMBER }
-    private void number() {
-        if (check(TokenType.NUMBER)) {
+    // term -> NUMBER { push NUMBER } | IDENT { push IDENT }
+    private void term() {
+        if (check(TokenType.NUMBER) || check(TokenType.IDENT)) {
             emit("push " + currentToken.lexeme);
             nextToken();
         } else {
-            throw error("esperado um número");
+            throw error("esperado número ou identificador");
         }
     }
 
@@ -107,10 +136,14 @@ public class Parser {
 
     private static String describe(TokenType type) {
         switch (type) {
-            case NUMBER: return "um número";
-            case PLUS:   return "'+'";
-            case MINUS:  return "'-'";
-            default:     return "fim da entrada";
+            case NUMBER:    return "um número";
+            case IDENT:     return "um identificador";
+            case LET:       return "'let'";
+            case PLUS:      return "'+'";
+            case MINUS:     return "'-'";
+            case EQ:        return "'='";
+            case SEMICOLON: return "';'";
+            default:        return "fim da entrada";
         }
     }
 
@@ -118,6 +151,7 @@ public class Parser {
         switch (token.type) {
             case EOF:    return "fim da entrada";
             case NUMBER: return "número " + token.lexeme;
+            case IDENT:  return "identificador '" + token.lexeme + "'";
             default:     return "'" + token.lexeme + "'";
         }
     }

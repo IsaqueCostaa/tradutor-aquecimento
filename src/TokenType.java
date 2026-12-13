@@ -1,9 +1,21 @@
 /**
- * Categorias de tokens reconhecidas pelo Scanner (passo 5).
+ * Categorias de tokens reconhecidas pelo Scanner (passo 6).
  */
 public enum TokenType {
-    NUMBER,  // um ou mais dígitos: 7, 42, 1234
-    PLUS,    // +
-    MINUS,   // -
-    EOF      // fim da entrada
+    // literais e nomes
+    NUMBER,     // 0, 42, 1234
+    IDENT,      // a, total, x_1
+
+    // palavras reservadas
+    LET,        // let
+
+    // operadores aritméticos
+    PLUS,       // +
+    MINUS,      // -
+
+    // pontuação
+    EQ,         // =
+    SEMICOLON,  // ;
+
+    EOF         // fim da entrada
 }

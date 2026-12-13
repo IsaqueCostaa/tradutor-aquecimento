@@ -1,14 +1,17 @@
 /**
- * Passo 5: tradução de expressões com números de vários dígitos.
- *   java -cp bin Main            (usa "42 - 5 + 123")
- *   java -cp bin Main "1000 + 2000 - 3"
+ * Passo 6: tradução de programas com variáveis (só o comando let, por enquanto).
+ *   java -cp bin Main
  */
 public class Main {
+
+    private static final String EXEMPLO = "let a = 42 + 5;\nlet b = a - 6;\n";
+
     public static void main(String[] args) {
-        String expressao = args.length > 0 ? args[0] : "42 - 5 + 123";
-        System.out.println("Expressão: " + expressao);
+        System.out.println("=== Programa ===");
+        System.out.print(EXEMPLO);
         try {
-            System.out.print(new Parser(expressao).output());
+            System.out.println("=== Tradução (pós-fixa) ===");
+            System.out.print(new Parser(EXEMPLO).output());
         } catch (TradutorException e) {
             System.err.println(e.getMessage());
             System.exit(1);

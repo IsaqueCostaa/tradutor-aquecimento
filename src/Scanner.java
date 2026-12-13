@@ -1,12 +1,21 @@
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
- * Passo 4 — Suportando o tipo de token NUMBER.
+ * Passo 6 — Scanner com suporte a variáveis.
  *
- * O Scanner agora agrupa todos os dígitos seguidos em um único token NUMBER
- * (por exemplo, "1234" vira <NUMBER, 1234>), em vez de um token por dígito.
+ * Novidades: identificadores (a, total, x_1), a palavra reservada let
+ * e os símbolos = e ;
  */
 public class Scanner {
+
+    // Tabela de palavras reservadas: um identificador que esteja aqui vira palavra-chave.
+    private static final Map<String, TokenType> keywords = new HashMap<>();
+
+    static {
+        keywords.put("let", TokenType.LET);
+    }
 
     private final String source;
     private int current = 0;   // posição do próximo caractere a ser lido
@@ -33,11 +42,16 @@ public class Scanner {
         if (isDigit(ch)) {
             return number();
         }
+        if (isAlpha(ch)) {
+            return identifier();
+        }
 
         advance();
         switch (ch) {
             case '+': return new Token(TokenType.PLUS, "+", line);
             case '-': return new Token(TokenType.MINUS, "-", line);
+            case '=': return new Token(TokenType.EQ, "=", line);
+            case ';': return new Token(TokenType.SEMICOLON, ";", line);
             default:
                 throw new TradutorException(
                         "Erro léxico (linha " + line + "): caractere inesperado '" + ch + "'");
@@ -51,6 +65,18 @@ public class Scanner {
             advance();
         }
         return new Token(TokenType.NUMBER, source.substring(start, current), line);
+    }
+
+    // identifier -> (letter | '_') (letter | digit | '_')*
+    // Se o texto estiver na tabela de palavras reservadas, o token é a palavra-chave.
+    private Token identifier() {
+        int start = current;
+        while (!isAtEnd() && isAlphaNumeric(peek())) {
+            advance();
+        }
+        String text = source.substring(start, current);
+        TokenType type = keywords.containsKey(text) ? keywords.get(text) : TokenType.IDENT;
+        return new Token(type, text, line);
     }
 
     private void skipWhitespace() {
@@ -83,5 +109,13 @@ public class Scanner {
 
     private static boolean isDigit(char c) {
         return c >= '0' && c <= '9';
+    }
+
+    private static boolean isAlpha(char c) {
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
+    }
+
+    private static boolean isAlphaNumeric(char c) {
+        return isAlpha(c) || isDigit(c);
     }
 }
