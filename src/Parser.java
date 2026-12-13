@@ -1,16 +1,16 @@
 /**
- * Passo 3 — Refatorando o tradutor: agora o Parser usa o Scanner.
+ * Passo 5 — Atualizando o Parser para suportar NUMBER.
  *
- * Em vez de olhar caractere a caractere, o Parser consome tokens. Com isso os
- * espaços em branco deixam de ser problema (o Scanner já os descarta).
+ * O operando deixa de ser um dígito isolado e passa a ser um número de
+ * qualquer tamanho.
  *
- * Gramática (a mesma do passo 1, mas os terminais agora são tokens):
+ * Gramática:
  *
- *   expr  -> digit oper
- *   oper  -> '+' digit { add } oper
- *          | '-' digit { sub } oper
- *          | ε
- *   digit -> DIGIT                      { push DIGIT }
+ *   expr   -> number oper
+ *   oper   -> '+' number { add } oper
+ *           | '-' number { sub } oper
+ *           | ε
+ *   number -> NUMBER                    { push NUMBER }
  */
 public class Parser {
 
@@ -46,35 +46,35 @@ public class Parser {
         return output.toString();
     }
 
-    // expr -> digit oper
+    // expr -> number oper
     private void expr() {
-        digit();
+        number();
         oper();
     }
 
-    // oper -> '+' digit { add } oper | '-' digit { sub } oper | ε
+    // oper -> '+' number { add } oper | '-' number { sub } oper | ε
     private void oper() {
         if (check(TokenType.PLUS)) {
             match(TokenType.PLUS);
-            digit();
+            number();
             emit("add");
             oper();
         } else if (check(TokenType.MINUS)) {
             match(TokenType.MINUS);
-            digit();
+            number();
             emit("sub");
             oper();
         }
         // ε: nada a fazer
     }
 
-    // digit -> DIGIT { push DIGIT }
-    private void digit() {
-        if (check(TokenType.DIGIT)) {
+    // number -> NUMBER { push NUMBER }
+    private void number() {
+        if (check(TokenType.NUMBER)) {
             emit("push " + currentToken.lexeme);
             nextToken();
         } else {
-            throw error("esperado um dígito");
+            throw error("esperado um número");
         }
     }
 
@@ -107,18 +107,18 @@ public class Parser {
 
     private static String describe(TokenType type) {
         switch (type) {
-            case DIGIT: return "um dígito";
-            case PLUS:  return "'+'";
-            case MINUS: return "'-'";
-            default:    return "fim da entrada";
+            case NUMBER: return "um número";
+            case PLUS:   return "'+'";
+            case MINUS:  return "'-'";
+            default:     return "fim da entrada";
         }
     }
 
     private static String describeFound(Token token) {
         switch (token.type) {
-            case EOF:   return "fim da entrada";
-            case DIGIT: return "dígito " + token.lexeme;
-            default:    return "'" + token.lexeme + "'";
+            case EOF:    return "fim da entrada";
+            case NUMBER: return "número " + token.lexeme;
+            default:     return "'" + token.lexeme + "'";
         }
     }
 }
