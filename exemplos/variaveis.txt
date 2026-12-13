@@ -1,0 +1,3 @@
+let total = 1200 * 3;
+let desconto = total / 10;
+print total - desconto;
