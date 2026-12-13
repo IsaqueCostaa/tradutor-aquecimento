@@ -1,11 +1,10 @@
 import java.nio.charset.StandardCharsets;
 
 /**
- * Passo 2 — Analisador léxico (Scanner).
+ * Passo 4 — Suportando o tipo de token NUMBER.
  *
- * Transforma o texto da entrada em uma sequência de tokens.
- * Neste passo reconhece apenas dígitos isolados (0..9) e os símbolos + e -,
- * e ignora espaços em branco.
+ * O Scanner agora agrupa todos os dígitos seguidos em um único token NUMBER
+ * (por exemplo, "1234" vira <NUMBER, 1234>), em vez de um token por dígito.
  */
 public class Scanner {
 
@@ -30,12 +29,12 @@ public class Scanner {
         }
 
         char ch = peek();
-        advance();
 
         if (isDigit(ch)) {
-            return new Token(TokenType.DIGIT, String.valueOf(ch), line);
+            return number();
         }
 
+        advance();
         switch (ch) {
             case '+': return new Token(TokenType.PLUS, "+", line);
             case '-': return new Token(TokenType.MINUS, "-", line);
@@ -43,6 +42,15 @@ public class Scanner {
                 throw new TradutorException(
                         "Erro léxico (linha " + line + "): caractere inesperado '" + ch + "'");
         }
+    }
+
+    // number -> digit+
+    private Token number() {
+        int start = current;
+        while (!isAtEnd() && isDigit(peek())) {
+            advance();
+        }
+        return new Token(TokenType.NUMBER, source.substring(start, current), line);
     }
 
     private void skipWhitespace() {
