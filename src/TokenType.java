@@ -1,5 +1,5 @@
 /**
- * Categorias de tokens reconhecidas pelo Scanner (passo 7).
+ * Categorias de tokens reconhecidas pelo Scanner.
  */
 public enum TokenType {
     // literais e nomes
@@ -13,6 +13,8 @@ public enum TokenType {
     // operadores aritméticos
     PLUS,       // +
     MINUS,      // -
+    STAR,       // *
+    SLASH,      // /
 
     // pontuação
     EQ,         // =

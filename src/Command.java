@@ -1,19 +1,20 @@
 import java.util.Locale;
 
 /**
- * Passo 8 — Um comando da notação pós-fixa (máquina de pilha), como aparece
- * na saída do Parser:
+ * Um comando da notação pós-fixa (máquina de pilha), como aparece na saída do Parser:
  *
  *   push x   empilha o número x, ou o valor da variável x
  *   pop x    desempilha o topo e guarda na variável x
  *   add      desempilha b e a, empilha a + b
  *   sub      desempilha b e a, empilha a - b
+ *   mul      desempilha b e a, empilha a * b
+ *   div      desempilha b e a, empilha a / b (divisão inteira)
  *   print    desempilha o topo e imprime
  */
 public final class Command {
 
     public enum Op {
-        PUSH(true), POP(true), ADD(false), SUB(false), PRINT(false);
+        PUSH(true), POP(true), ADD(false), SUB(false), MUL(false), DIV(false), PRINT(false);
 
         final boolean hasArg;
 

@@ -1,23 +1,35 @@
 /**
- * Passo 7 — Parser com o comando de impressão.
+ * Analisador sintático descendente recursivo com tradução dirigida pela sintaxe.
  *
- * Além de let, o programa pode ter comandos print.
+ * Consome os tokens do Scanner e, ao reconhecer cada construção da linguagem,
+ * emite os comandos da notação pós-fixa (push, pop, add, sub, mul, div, print).
  *
- * Gramática. Entre chaves, a ação de tradução:
+ * Gramática (já sem recursão à esquerda). Entre chaves, a ação de tradução:
  *
  *   program        -> statements EOF
  *   statements     -> statement statements | ε
  *   statement      -> letStatement | printStatement
  *
- *   letStatement   -> 'let' IDENT '=' expr ';'     { pop IDENT }
- *   printStatement -> 'print' expr ';'             { print }
+ *   letStatement   -> 'let' IDENT '=' expr ';'      { pop IDENT }
+ *   printStatement -> 'print' expr ';'              { print }
  *
  *   expr           -> term oper
  *   oper           -> '+' term { add } oper
  *                   | '-' term { sub } oper
  *                   | ε
- *   term           -> NUMBER { push NUMBER }
+ *
+ *   term           -> factor termOper
+ *   termOper       -> '*' factor { mul } termOper
+ *                   | '/' factor { div } termOper
+ *                   | ε
+ *
+ *   factor         -> NUMBER { push NUMBER }
  *                   | IDENT  { push IDENT }
+ *
+ * A separação em expr/term/factor é o que dá a precedência correta: * e / "grudam"
+ * mais forte que + e -, e todos os operadores associam da esquerda para a direita.
+ *
+ * Cada não-terminal é um método. Um Parser traduz um único programa (uso único).
  */
 public class Parser {
 
@@ -49,6 +61,10 @@ public class Parser {
         parse();
         return output.toString();
     }
+
+    // ------------------------------------------------------------------
+    // Não-terminais da gramática
+    // ------------------------------------------------------------------
 
     // program -> statements EOF
     private void program() {
@@ -116,8 +132,30 @@ public class Parser {
         // ε: nada a fazer
     }
 
-    // term -> NUMBER { push NUMBER } | IDENT { push IDENT }
+    // term -> factor termOper
     private void term() {
+        factor();
+        termOper();
+    }
+
+    // termOper -> '*' factor { mul } termOper | '/' factor { div } termOper | ε
+    private void termOper() {
+        if (check(TokenType.STAR)) {
+            match(TokenType.STAR);
+            factor();
+            emit("mul");
+            termOper();
+        } else if (check(TokenType.SLASH)) {
+            match(TokenType.SLASH);
+            factor();
+            emit("div");
+            termOper();
+        }
+        // ε: nada a fazer
+    }
+
+    // factor -> NUMBER { push NUMBER } | IDENT { push IDENT }
+    private void factor() {
         if (check(TokenType.NUMBER) || check(TokenType.IDENT)) {
             emit("push " + currentToken.lexeme);
             nextToken();
@@ -126,7 +164,9 @@ public class Parser {
         }
     }
 
-    // ---- utilitários ----
+    // ------------------------------------------------------------------
+    // Utilitários
+    // ------------------------------------------------------------------
 
     private void nextToken() {
         currentToken = scan.nextToken();
@@ -161,6 +201,8 @@ public class Parser {
             case PRINT:     return "'print'";
             case PLUS:      return "'+'";
             case MINUS:     return "'-'";
+            case STAR:      return "'*'";
+            case SLASH:     return "'/'";
             case EQ:        return "'='";
             case SEMICOLON: return "';'";
             default:        return "fim da entrada";

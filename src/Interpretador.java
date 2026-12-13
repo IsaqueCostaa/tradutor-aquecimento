@@ -6,14 +6,12 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Passo 8 — Um simples interpretador.
- *
  * Executa o código pós-fixo gerado pelo Parser, usando
  *   - uma pilha de valores, e
  *   - um mapa de variáveis (nome -> valor).
  * Cada comando print escreve o valor do topo da pilha em uma linha.
  *
- * Os números são inteiros (long).
+ * Os números são inteiros (long) e a divisão é inteira (7 / 2 = 3).
  */
 public class Interpretador {
 
@@ -64,6 +62,21 @@ public class Interpretador {
                 long b = pop();
                 long a = pop();
                 stack.push(a - b);
+                break;
+            }
+            case MUL: {
+                long b = pop();
+                long a = pop();
+                stack.push(a * b);
+                break;
+            }
+            case DIV: {
+                long b = pop();
+                long a = pop();
+                if (b == 0) {
+                    throw new TradutorException("Erro de execução: divisão por zero");
+                }
+                stack.push(a / b);
                 break;
             }
             case PRINT:

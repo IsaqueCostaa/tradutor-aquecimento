@@ -3,10 +3,14 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Passo 7 — Scanner com a palavra reservada print.
+ * Analisador léxico: transforma o texto do programa em uma sequência de tokens.
  *
- * Novidade: a palavra reservada print (além de let, dos identificadores
- * e dos símbolos = e ;, que já existiam).
+ * Reconhece:
+ *   - números de um ou mais dígitos             (42, 1234)
+ *   - identificadores                           (a, total, x_1)
+ *   - palavras reservadas                       (let, print)
+ *   - símbolos                                  (+ - * / = ;)
+ * e ignora espaços em branco (espaço, tab, quebras de linha).
  */
 public class Scanner {
 
@@ -51,6 +55,8 @@ public class Scanner {
         switch (ch) {
             case '+': return new Token(TokenType.PLUS, "+", line);
             case '-': return new Token(TokenType.MINUS, "-", line);
+            case '*': return new Token(TokenType.STAR, "*", line);
+            case '/': return new Token(TokenType.SLASH, "/", line);
             case '=': return new Token(TokenType.EQ, "=", line);
             case ';': return new Token(TokenType.SEMICOLON, ";", line);
             default:
